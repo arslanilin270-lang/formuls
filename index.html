@@ -29,14 +29,22 @@ details{margin-top:20px}textarea{height:110px;margin:8px 0}
 #card{background-image:none!important;border:1px solid var(--line)}
 #f{color:var(--ink);font-style:normal;font-size:32px;line-height:1.7}.item b{font-style:normal;font-size:22px;line-height:2;color:var(--ink)}
 #d{font-size:15px;color:var(--mut)}sub,sup{font-size:.62em;line-height:0}.fr>span+span{border-top-width:2px}.rt{border-top-width:2px;vertical-align:baseline}.rt .fr{vertical-align:middle}
+body{background:linear-gradient(160deg,var(--bg),color-mix(in srgb,var(--acc) 18%,var(--bg))) fixed;min-height:100vh}
+h1{font-size:28px;letter-spacing:-.02em}
+#card{cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(145deg,#2b2f8f,#4a2a7a)!important;color:#fff;border:0;box-shadow:0 14px 34px #1a1a5a55;--ink:#fff;--mut:#d5d7ff;--line:#8a86c8;touch-action:pan-y}
+#card>*{background:none}#card small{color:#d5d7ff}
+#one button{background:var(--acc);border-color:var(--acc);color:var(--bg);font-weight:600}
+.hint{font-size:13px;color:var(--mut);text-align:center}
+aside{margin-top:18px;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:104px}aside b{color:var(--acc)}aside p{margin:6px 0 0}
 </style></head><body><main>
 <h1>Формулы по физике</h1>
 <select id="topic" aria-label="Раздел"></select>
 <label><input type="checkbox" id="rev">Наоборот: по формуле вспомнить название</label>
-<div id="card"><p id="t"></p><p id="q"></p><p id="f"></p><p id="d" hidden></p><div id="alt" hidden></div></div>
-<div class="row" id="one"><button id="show">Показать формулу</button></div>
+<div id="card" tabindex="0"><p id="t"></p><p id="q"></p><p id="f"></p><p id="d" hidden></p><div id="alt" hidden></div></div>
+<p class="hint">Нажмите, чтобы перевернуть. Смахните вправо, если помните, влево, если нет.</p><div class="row" id="one"><button id="show">Показать формулу</button></div>
 <div class="row" id="two" hidden><button id="bad" style="color:var(--no)">Не помню</button><button id="good" style="color:var(--ok)">Помню</button></div>
 <div id="bar"><i></i></div><p id="s"></p>
+<aside><b>Физический факт</b><p id="fact"></p></aside>
 <details><summary>Все формулы и поиск</summary><input id="find" type="search" placeholder="Например: Ома или mv" style="margin:8px 0"><div id="list"></div></details>
 <details><summary>Добавить свои формулы</summary>
 <textarea id="add" placeholder="Название; формула; другая форма (не обязательно)"></textarea>
@@ -277,17 +285,31 @@ let own=get('own',[]),st=get('st',{}),cur;cards.push(...own);
 cards.forEach(c=>{if(st[c.q+c.f])return;const k=Object.keys(st).find(k=>k.startsWith(c.q)&&/^[A-Za-zΑ-ωℰ\d]/.test(k.slice(c.q.length)));if(k)st[c.q+c.f]=st[k]});
 const DAY=864e5,STEP=[0,1,3,7,16,35];
 function topics(){const v=$('topic').value;$('topic').innerHTML='';['Все разделы',...new Set(cards.map(c=>c.tp))].forEach(t=>$('topic').add(new Option(t)));if(v)$('topic').value=v}
-function next(){const t=$('topic').value,pool=cards.filter(c=>t=='Все разделы'||c.tp==t),now=Date.now();
-let due=pool.filter(c=>st[c.q+c.f]&&st[c.q+c.f].at<=now),fresh=pool.filter(c=>!st[c.q+c.f]),list=due.length?due:fresh;
+let again=[],turn=0,open=false;
+function next(){const t=$('topic').value,pool=cards.filter(c=>t=='Все разделы'||c.tp==t),now=Date.now(),key=c=>c.q+c.f;
+const wait=again.filter(a=>pool.includes(a.c)),ready=wait.find(a=>a.at<=turn);
+const free=c=>!wait.some(a=>a.c===c);
+const due=pool.filter(c=>free(c)&&st[key(c)]&&st[key(c)].at<=now),fresh=pool.filter(c=>free(c)&&!st[key(c)]);
+let list=due.length?due.flatMap(c=>Array(1+Math.min(st[key(c)].bad||0,4)).fill(c)):fresh;
 const other=list.filter(c=>c!==cur);if(other.length)list=other;
-cur=list[Math.random()*list.length|0];
-$('s').textContent=`Знаю уверенно: ${pool.filter(c=>(st[c.q+c.f]||{}).n>=3).length} из ${pool.length}. Новых: ${fresh.length}.`;
-$('t').textContent=cur?cur.tp:'';$('q').textContent=cur?cur.q:'На сегодня всё повторено';
-const rv=$('rev').checked;$('q').textContent=cur?(rv?'':cur.q):'На сегодня всё повторено';$('q').hidden=!!cur&&rv;
-$('f').innerHTML=cur&&rv?math(cur.f):'';$('alt').hidden=true;$('d').hidden=true;$('f').hidden=!(cur&&rv);$('show').textContent=rv?'Показать название':'Показать формулу';
-$('bar').firstChild.style.width=(pool.length?100*pool.filter(c=>(st[c.q+c.f]||{}).n>=3).length/pool.length:0)+'%';$('t').hidden=!cur;$('one').hidden=!cur;$('two').hidden=true}
-function rate(ok){const k=cur.q+cur.f,n=ok?Math.min((st[k]?.n||0)+1,5):0;st[k]={n,at:Date.now()+(ok?STEP[n]*DAY:6e4)};put('st',st);next()}
-$('show').onclick=()=>{$('d').textContent=cur.d||'';$('d').hidden=!cur.d;$('q').textContent=cur.q;$('f').innerHTML=math(cur.f);$('alt').innerHTML=altHTML(cur);$('alt').hidden=!alts(cur);$('q').hidden=$('f').hidden=false;$('one').hidden=true;$('two').hidden=false};
+cur=ready?ready.c:list.length?list[Math.random()*list.length|0]:wait[0]?.c;
+const sure=pool.filter(c=>(st[key(c)]||{}).n>=3).length;
+$('s').textContent=`Знаю уверенно: ${sure} из ${pool.length}. Новых: ${fresh.length}.`;
+$('bar').firstChild.style.width=(pool.length?100*sure/pool.length:0)+'%';
+side(false)}
+function side(o){open=o;const rv=$('rev').checked;
+$('t').textContent=cur?cur.tp:'';$('t').hidden=!cur;
+$('q').textContent=cur?cur.q:'На сегодня всё повторено';$('q').hidden=!!cur&&rv&&!o;
+$('f').innerHTML=cur?math(cur.f):'';$('f').hidden=!cur||(!rv&&!o);
+$('d').textContent=cur?.d||'';$('d').hidden=!o||!cur?.d;
+$('alt').innerHTML=cur?altHTML(cur):'';$('alt').hidden=!o||!cur||!alts(cur);
+$('one').hidden=!cur||o;$('two').hidden=!cur||!o}
+function flip(){if(!cur)return;const c=$('card'),o=!open;if(!c.animate)return side(o);
+c.animate([{transform:'rotateY(0)'},{transform:'rotateY(90deg)'}],160).onfinish=()=>{side(o);c.animate([{transform:'rotateY(-90deg)'},{transform:'rotateY(0)'}],160)}}
+function rate(ok){if(!cur)return;const k=cur.q+cur.f,o=st[k]||{},n=ok?Math.min((o.n||0)+1,5):0;
+st[k]={n,bad:ok?Math.max((o.bad||0)-1,0):(o.bad||0)+1,at:Date.now()+(ok?STEP[n]*DAY:0)};put('st',st);
+turn++;again=again.filter(a=>a.c!==cur);if(!ok)again.push({c:cur,at:turn+3});next()}
+$('show').onclick=flip;
 $('bad').onclick=()=>rate(false);$('good').onclick=()=>rate(true);$('topic').onchange=next;
 $('save').onclick=()=>{let a=0,d=0;const rest=[];$('add').value.split('\n').filter(x=>x.trim()).forEach(l=>{const[q,g,...r]=l.split(';'),f=(g||'').trim(),alt=r.join('|').trim();
 if(!f){rest.push(l);return}if(cards.some(c=>norm(c.f)==norm(f)&&norm(c.q)==norm(q))){d++;return}
@@ -298,7 +320,116 @@ cards.filter(c=>norm(c.q+c.f+c.tp).includes(k)).forEach(c=>{const d=document.cre
 if(own.includes(c)){const del=document.createElement('button');del.textContent='Удалить';del.onclick=()=>{if(del.textContent=='Удалить'){del.textContent='Точно?';return}own.splice(own.indexOf(c),1);cards.splice(cards.indexOf(c),1);put('own',own);if(!cards.some(y=>y.tp==$('topic').value))$('topic').value='Все разделы';topics();next();list()};d.append(del)}
 box.append(d)})}
 $('find').oninput=list;$('rev').onchange=next;$('save').addEventListener('click',list);
-let x0,y0;$('card').ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
-$('card').ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(!cur||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy))return;if($('two').hidden)$('show').onclick();else rate(dx>0)};
+let x0=null,y0;const C=$('card');
+const home=()=>{C.style.transform='';C.style.boxShadow='';x0=null};
+C.onpointerdown=e=>{x0=e.clientX;y0=e.clientY;C.setPointerCapture(e.pointerId)};
+C.onpointermove=e=>{if(x0===null)return;const x=e.clientX-x0;C.style.transform=`translateX(${x}px) rotate(${x/20}deg)`;C.style.boxShadow=Math.abs(x)>70?`0 0 0 5px var(--${x>0?'ok':'no'})`:''};
+C.onpointerup=e=>{if(x0===null)return;const x=e.clientX-x0,y=e.clientY-y0;home();if(Math.abs(x)>70)rate(x>0);else if(Math.hypot(x,y)<10)flip()};
+C.onpointercancel=home;
+C.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();flip()}else if(e.key=='ArrowRight')rate(true);else if(e.key=='ArrowLeft')rate(false)};
+const FACTS=`Свет от Солнца идёт до Земли около 8 минут 20 секунд
+Скорость света в вакууме равна примерно 300 000 км/с
+Звук в воздухе распространяется примерно 340 м/с
+В вакууме звук не распространяется
+В воде звук движется в несколько раз быстрее, чем в воздухе
+Без сопротивления воздуха перо и молоток падают одинаково быстро
+Абсолютный нуль равен −273,15 °C
+Вода имеет наибольшую плотность примерно при 4 °C
+Лёд легче воды, поэтому он плавает
+Удельная теплоёмкость воды равна 4200 Дж/(кг·К), это очень много
+При плавлении чистого льда температура остаётся 0 °C
+В горах вода кипит ниже 100 °C из-за меньшего давления
+Нормальное атмосферное давление равно примерно 10⁵ Па
+10 метров воды создают давление около одной атмосферы
+Число Авогадро равно примерно 6·10²³ частиц в моле
+Броуновское движение видно в обычный микроскоп
+Диффузия ускоряется при нагревании
+Внутренняя энергия идеального газа зависит от температуры, а не от формы сосуда
+При изотермическом процессе вся полученная теплота идёт на работу газа
+При адиабатном расширении газ охлаждается
+КПД тепловой машины всегда меньше 100 %
+КПД цикла Карно зависит только от температур нагревателя и холодильника
+При относительной влажности 100 % пар насыщенный
+Давление насыщенного пара не зависит от его объёма
+Элементарный заряд равен 1,6·10⁻¹⁹ Кл
+Масса протона примерно в 1836 раз больше массы электрона
+Внутри проводника в электростатике поле равно нулю
+Металлический корпус самолёта защищает пассажиров при ударе молнии
+Линии напряжённости начинаются на положительных зарядах
+Напряжение в российской бытовой сети равно 220–230 В
+Частота тока в российской сети равна 50 Гц
+Сопротивление металлов растёт при нагревании
+Сопротивление полупроводников при нагревании обычно падает
+У сверхпроводника сопротивление равно нулю
+Амперметр включают последовательно
+Вольтметр включают параллельно
+Магнит нельзя разделить на отдельные северный и южный полюса
+Северный конец стрелки компаса указывает на южный магнитный полюс Земли
+Сила Лоренца не совершает работы
+Параллельные токи одного направления притягиваются
+Трансформатор не работает на постоянном токе
+Энергию передают на высоком напряжении, чтобы уменьшить потери
+Эрстед в 1820 году обнаружил действие тока на магнитную стрелку
+Фарадей открыл электромагнитную индукцию в 1831 году
+Электромагнитные волны поперечны
+Радиоволны, свет и рентген имеют одну электромагнитную природу
+Видимый свет занимает длины волн примерно от 380 до 760 нм
+Красный свет имеет большую длину волны, чем фиолетовый
+Небо голубое, потому что воздух сильнее рассеивает короткие волны
+При переходе света в другую среду частота не меняется
+Изображение в плоском зеркале мнимое, прямое и равное по размеру
+Оптоволокно работает благодаря полному внутреннему отражению
+Радуга возникает из-за преломления, отражения и дисперсии света в каплях
+Хрусталик глаза действует как собирающая линза
+Изображение на сетчатке действительное и перевёрнутое
+Близорукость исправляют рассеивающими линзами
+Дальнозоркость исправляют собирающими линзами
+Цвета мыльной плёнки объясняются интерференцией
+Фотоэффект объяснил Эйнштейн и получил за это Нобелевскую премию
+Красная граница фотоэффекта зависит от материала катода
+Максимальная энергия фотоэлектронов не зависит от интенсивности света
+У фотона нет массы покоя, но есть импульс
+Постоянная Планка равна 6,6·10⁻³⁴ Дж·с
+Энергия основного состояния атома водорода равна −13,6 эВ
+Опыты Резерфорда показали, что в атоме есть маленькое ядро
+Изотопы отличаются числом нейтронов
+За период полураспада распадается в среднем половина ядер
+Альфа-частица является ядром гелия
+Гамма-излучение не меняет заряд и массовое число ядра
+Альфа-частицы можно остановить листом бумаги
+Солнце получает энергию из термоядерных реакций
+Масса ядра меньше суммы масс его нуклонов
+Нейтрон открыл Чедвик в 1932 году
+Первая космическая скорость у Земли около 7,9 км/с
+Вторая космическая скорость у Земли около 11,2 км/с
+На орбите невесомость возникает из-за свободного падения, а тяготение есть
+Ускорение свободного падения на Луне примерно в 6 раз меньше земного
+Масса тела на Луне такая же, как на Земле, а вес меньше
+Угол 45° даёт наибольшую дальность броска без сопротивления воздуха
+В верхней точке броска под углом скорость направлена горизонтально
+Горизонтальное и вертикальное движения брошенного тела независимы
+При равномерном движении по окружности ускорение не равно нулю
+Силы третьего закона Ньютона приложены к разным телам
+Трение покоя может разгонять тело, например при ходьбе
+Сила трения скольжения почти не зависит от площади опоры
+При неупругом ударе импульс сохраняется, а механическая энергия нет
+Ракета может разгоняться в вакууме, выбрасывая газ
+Выигрывая в силе с помощью рычага, проигрывают в расстоянии
+Закон Паскаля лежит в основе гидравлического пресса
+Сила Архимеда не зависит от массы самого тела
+Период математического маятника не зависит от массы груза
+Период пружинного маятника не зависит от g
+Резонанс наступает, когда частота силы близка к собственной
+Человек слышит примерно от 20 Гц до 20 кГц
+Ультразвук используют в медицинской диагностике
+Высота звука зависит от частоты, а громкость связана с амплитудой
+В продольной волне частицы колеблются вдоль направления распространения
+Гравитационные волны впервые зарегистрировали в 2015 году
+Световой год является единицей расстояния, а не времени
+Цвет звезды говорит о температуре её поверхности`.split('\n');
+let seen=get('facts',[]);
+function fact(){if(!seen.length)seen=FACTS.map((x,i)=>[Math.random(),i]).sort((a,b)=>a[0]-b[0]).map(a=>a[1]);
+$('fact').textContent=FACTS[seen.pop()]||FACTS[0];put('facts',seen)}
+fact();setInterval(fact,60000);
 topics();next();list();
 </script></body></html>
