@@ -1,0 +1,304 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Формулы по физике</title>
+<meta name="claude:search" content="Карточки для заучивания формул по физике с интервальным повторением, в духе Reword. Можно выбирать разделы, оценивать себя и добавлять свои формулы.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#eef1f8;--card:#fff;--ink:#17223b;--mut:#5d6785;--acc:#3346d3;--ok:#157a55;--no:#b3364a;--line:#c9d0e6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101629;--card:#1b2440;--ink:#eef1fb;--mut:#a3adcd;--acc:#8d9bff;--ok:#5fd3a4;--no:#ff8b9b;--line:#35406a}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101629;--card:#1b2440;--ink:#eef1fb;--mut:#a3adcd;--acc:#8d9bff;--ok:#5fd3a4;--no:#ff8b9b;--line:#35406a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,system-ui,sans-serif}
+main{max-width:460px;margin:auto;padding:16px}
+h1{font-size:22px;margin:0 0 12px}
+select,input,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%}
+button{cursor:pointer}
+#card{margin:12px 0;min-height:310px;display:flex;flex-direction:column;justify-content:center;gap:18px;text-align:center;border-radius:20px;padding:22px;background-color:var(--card);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px}
+#card>*{background:var(--card);border-radius:8px;padding:6px;margin:0}
+#q{font-size:22px}#f{font:30px/1.5 "Times New Roman",serif;color:var(--acc);overflow-wrap:anywhere}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.25}.fr>span{padding:0 .2em}.fr>span+span{border-top:1.5px solid currentColor}
+.rt{display:inline-block;border-top:1.5px solid currentColor;padding:0 .15em;vertical-align:middle}
+#f,.item b{font-style:italic}#alt,.al{font:italic 21px/1.6 "Times New Roman",serif}#alt div{margin:8px 0}.al{font-size:17px;color:var(--mut)}small{display:block;font:13px -apple-system,system-ui,sans-serif;color:var(--mut)}
+#s,#t{color:var(--mut);font-size:14px}
+.row{display:flex;gap:8px}.row button{font-weight:600}
+label{display:flex;gap:8px;align-items:center;margin:10px 0}label input{width:auto}
+#bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:14px}#bar i{display:block;height:100%;background:var(--ok);width:0;transition:width .3s}
+.item{display:flex;gap:8px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.item b{display:block;font:20px "Times New Roman",serif;color:var(--acc)}.item button{width:auto}
+#card{touch-action:pan-y}
+[hidden]{display:none!important}
+details{margin-top:20px}textarea{height:110px;margin:8px 0}
+#card{background-image:none!important;border:1px solid var(--line)}
+#f{color:var(--ink);font-style:normal;font-size:32px;line-height:1.7}.item b{font-style:normal;font-size:22px;line-height:2;color:var(--ink)}
+#d{font-size:15px;color:var(--mut)}sub,sup{font-size:.62em;line-height:0}.fr>span+span{border-top-width:2px}.rt{border-top-width:2px;vertical-align:baseline}.rt .fr{vertical-align:middle}
+</style></head><body><main>
+<h1>Формулы по физике</h1>
+<select id="topic" aria-label="Раздел"></select>
+<label><input type="checkbox" id="rev">Наоборот: по формуле вспомнить название</label>
+<div id="card"><p id="t"></p><p id="q"></p><p id="f"></p><p id="d" hidden></p><div id="alt" hidden></div></div>
+<div class="row" id="one"><button id="show">Показать формулу</button></div>
+<div class="row" id="two" hidden><button id="bad" style="color:var(--no)">Не помню</button><button id="good" style="color:var(--ok)">Помню</button></div>
+<div id="bar"><i></i></div><p id="s"></p>
+<details><summary>Все формулы и поиск</summary><input id="find" type="search" placeholder="Например: Ома или mv" style="margin:8px 0"><div id="list"></div></details>
+<details><summary>Добавить свои формулы</summary>
+<textarea id="add" placeholder="Название; формула; другая форма (не обязательно)"></textarea>
+<button id="save">Добавить</button><p id="msg"></p></details>
+</main><script>
+const DATA=`#Кинематика
+Скорость (определение);υ_x = x′(t);производная координаты по времени
+Сложение скоростей;υ_1 = υ_2 + υ_0;векторно: υ₁ в неподвижной системе, υ₂ в подвижной, υ₀ скорость системы
+Ускорение;a_x = υ′_x(t);производная скорости по времени
+Равномерное движение;x = x_0 + υ_0x t;x₀ начальная координата
+Координата при равноускоренном;x = x_0 + υ_0x t + {a_x t²¦2};aₓ ускорение, постоянно
+Скорость при равноускоренном;υ_x = υ_0x + a_x t;υ₀ₓ начальная скорость
+Формула без времени;υ_2x² − υ_1x² = 2a_x(x_2 − x_1);связь скорости и перемещения
+Путь через среднюю скорость;S = {υ_1 + υ_2¦2}·t;движение в одном направлении
+Бросок под углом: x;x = x_0 + υ_0 cos α · t;α угол к горизонту
+Бросок под углом: y;y = y_0 + υ_0 sin α · t − {gt²¦2};g ускорение свободного падения
+Бросок: скорость по y;υ_y = υ_0 sin α − gt;по x скорость постоянна
+Дальность полёта;L = {υ_0² sin 2α¦g};бросок и падение на одном уровне (сверх кодификатора)
+Высота подъёма;H = {υ_0² sin² α¦2g};максимальная высота (сверх кодификатора)
+Линейная и угловая скорость;υ = ωR;R радиус окружности
+Угловая скорость;ω = {2π¦T} = 2πν;T период, ν частота
+Центростремительное ускорение;a = {υ²¦R} = ω²R;направлено к центру (сверх кодификатора)
+#Динамика и статика
+Плотность;ρ = {m¦V};m масса, V объём
+Второй закон Ньютона;F = ma;F равнодействующая
+Импульс силы;Δp = FΔt;при постоянной силе
+Третий закон Ньютона;F_12 = −F_21;силы взаимодействия двух тел
+Всемирное тяготение;F = G{m_1 m_2¦R²};G гравитационная постоянная
+Тяготение на высоте;mg = {GMm¦(R_0 + h)²};R₀ радиус планеты, h высота
+Первая космическая скорость;υ = √[{GM¦R}];M масса планеты (сверх кодификатора)
+Сила тяжести;F = mg;g ≈ 10 м/с²
+Закон Гука;F_x = −kx;k жёсткость, x деформация
+Трение скольжения;F_тр = μN;μ коэффициент трения, N сила реакции опоры
+Трение покоя;F_тр ≤ μN;не больше трения скольжения
+Давление;p = {F_⊥¦S};F⊥ сила перпендикулярно площади S
+Момент силы;M = Fl;l плечо силы
+Центр масс;x_ц = {m_1x_1 + m_2x_2¦m_1 + m_2};для двух тел
+Условия равновесия;ΣF = 0, ΣM = 0;сумма сил и сумма моментов
+Давление в жидкости;p = p_0 + ρgh;p₀ давление на поверхности, h глубина
+Сила Архимеда;F = ρgV;ρ жидкости, V погружённой части
+#Законы сохранения
+Импульс;p = mυ;m масса, υ скорость
+Сохранение импульса;p_1 + p_2 = const;если сумма внешних сил равна нулю
+Работа силы;A = FΔr cos α;α угол между силой и перемещением
+Мощность силы;P = Fυ cos α;α угол между силой и скоростью
+Средняя мощность;P = {A¦t};работа за время t (сверх кодификатора)
+Кинетическая энергия;E_k = {mυ²¦2};энергия движения
+Теорема о кинетической энергии;ΔE_k = A_1 + A_2 + …;сумма работ всех сил
+Энергия в поле тяжести;E_p = mgh;h высота
+Энергия пружины;E_p = {kx²¦2};x деформация
+Работа потенциальных сил;A = −ΔE_p;равна убыли потенциальной энергии
+Изменение механической энергии;ΔE = A_непот;работа непотенциальных сил
+КПД механизма;η = {A_полезн¦A_затр}·100%;полезная и затраченная работа (сверх кодификатора)
+#Колебания и волны
+Гармонические колебания;x = A sin(ωt + φ_0);A амплитуда, φ₀ начальная фаза
+Уравнение колебаний;a_x + ω²x = 0;x смещение от равновесия
+Амплитуда скорости;υ_max = ωA;A амплитуда
+Амплитуда ускорения;a_max = ω²A;ω циклическая частота
+Энергия колебаний;{mυ²¦2} + {kx²¦2} = {kA²¦2};полная энергия постоянна
+Период и частота;T = {1¦ν} = {2π¦ω};ν частота
+Математический маятник;T = 2π√[{l¦g}];l длина нити
+Пружинный маятник;T = 2π√[{m¦k}];m масса, k жёсткость
+Длина волны;λ = υT = {υ¦ν};υ скорость волны
+#МКТ
+Количество вещества;ν = {N¦N_A} = {m¦μ};N число молекул, μ молярная масса
+Концентрация;n = {N¦V};молекул в единице объёма
+Основное уравнение МКТ;p = {1¦3}m_0 nυ²;υ² средний квадрат скорости, m₀ масса молекулы
+Давление и энергия молекул;p = {2¦3}nE;E средняя кинетическая энергия молекулы
+Абсолютная температура;T = t + 273;T в кельвинах, t в °C
+Энергия молекулы;E = {3¦2}kT;k постоянная Больцмана
+Средняя квадратичная скорость;υ = √[{3RT¦μ}];R = 8,31 Дж/(моль·К) (сверх кодификатора)
+Давление газа;p = nkT;n концентрация
+Менделеева — Клапейрона;pV = νRT = {m¦μ}RT;идеальный газ
+Уравнение через плотность;p = {ρRT¦μ};ρ плотность газа
+Объединённый газовый закон;{pV¦T} = const;масса газа постоянна
+Внутренняя энергия;U = {3¦2}νRT = {3¦2}pV;одноатомный идеальный газ
+Закон Дальтона;p = p_1 + p_2 + …;парциальные давления смеси
+Изотерма;pV = const;T постоянна
+Изохора;{p¦T} = const;V постоянен
+Изобара;{V¦T} = const;p постоянно
+Относительная влажность;φ = {p_пара¦p_насыщ} = {ρ_пара¦ρ_насыщ};при одной температуре
+#Термодинамика
+Нагревание и охлаждение;Q = cmΔT;c удельная теплоёмкость
+Парообразование;Q = Lm;L удельная теплота парообразования
+Плавление;Q = λm;λ удельная теплота плавления
+Сгорание топлива;Q = qm;q удельная теплота сгорания
+Работа газа;A = pΔV;при постоянном давлении
+Первый закон термодинамики;Q = ΔU + A;A работа газа
+Адиабатный процесс;A = −ΔU;Q = 0
+КПД тепловой машины;η = {A¦Q_нагр} = 1 − {|Q_хол|¦Q_нагр};за цикл
+КПД Карно;η = 1 − {T_хол¦T_нагр};максимально возможный КПД
+Тепловой баланс;Q_1 + Q_2 + … = 0;теплоизолированная система
+#Электростатика
+Закон Кулона;F = k{|q_1|·|q_2|¦εr²};k = 9·10⁹, ε проницаемость среды
+Коэффициент k;k = {1¦4πε_0};ε₀ электрическая постоянная (сверх кодификатора)
+Напряжённость;E = {F¦q};q пробный заряд
+Поле точечного заряда;E = k{q¦r²};r расстояние до заряда
+Потенциал точечного заряда;φ = k{q¦r};на расстоянии r (сверх кодификатора)
+Работа поля;A = q(φ_1 − φ_2) = qU;U напряжение
+Энергия заряда в поле;W = qφ;φ потенциал
+Напряжение в однородном поле;U = Ed;d расстояние вдоль поля
+Суперпозиция потенциалов;φ = φ_1 + φ_2 + …;напряжённости складываются векторно
+Ёмкость;C = {q¦U};q заряд, U напряжение
+Плоский конденсатор;C = {εε_0 S¦d};S площадь пластин, d зазор
+Параллельные конденсаторы;C = C_1 + C_2;напряжение одинаково
+Последовательные конденсаторы;{1¦C} = {1¦C_1} + {1¦C_2};заряд одинаков
+Энергия конденсатора;W = {CU²¦2} = {qU¦2} = {q²¦2C};энергия электрического поля
+#Постоянный ток
+Сила тока;I = {Δq¦Δt};заряд за единицу времени
+Закон Ома для участка;I = {U¦R};U напряжение, R сопротивление
+Сопротивление проводника;R = ρ{l¦S};ρ удельное сопротивление
+ЭДС источника;ℰ = {A_стор¦q};работа сторонних сил на единицу заряда
+Закон Ома для полной цепи;I = {ℰ¦R + r};r внутреннее сопротивление
+Параллельные проводники;{1¦R} = {1¦R_1} + {1¦R_2};напряжение одинаково, токи складываются
+Последовательные проводники;R = R_1 + R_2;ток одинаков, напряжения складываются
+Работа тока;A = IUt;t время
+Закон Джоуля — Ленца;Q = I²Rt;теплота на резисторе
+Мощность тока;P = UI = I²R = {U²¦R};на резисторе
+Мощность источника;P = ℰI;ℰ ЭДС
+КПД источника;η = {R¦R + r};R внешнее сопротивление (сверх кодификатора)
+#Магнетизм и индукция
+Сила Ампера;F = IBl sin α;α угол между проводником и B
+Сила Лоренца;F = |q|υB sin α;α угол между υ и B
+Радиус орбиты в поле;R = {mυ¦|q|B};υ перпендикулярна B (сверх кодификатора)
+Период в магнитном поле;T = {2πm¦|q|B};не зависит от скорости (сверх кодификатора)
+Магнитный поток;Φ = BS cos α;α угол между B и нормалью
+Закон Фарадея;ℰ_i = −Φ′(t);скорость изменения потока
+ЭДС в движущемся проводнике;ℰ = Blυ cos α;α между B и нормалью к плоскости l и υ
+Поток через катушку;Φ = LI;L индуктивность
+ЭДС самоиндукции;ℰ = −LI′(t);изменение тока
+Энергия катушки;W = {LI²¦2};энергия магнитного поля
+#Электромагнитные колебания
+Колебания заряда;q = q_max sin(ωt + φ_0);идеальный контур
+Формула Томсона;T = 2π√[LC];L индуктивность, C ёмкость
+Частота контура;ω = {1¦√[LC]};циклическая частота
+Амплитуда тока;I_max = ωq_max;q_max амплитуда заряда
+Энергия контура;{CU²¦2} + {LI²¦2} = {LI_max²¦2};полная энергия постоянна
+Длина электромагнитной волны;λ = cT = {c¦ν};c = 3·10⁸ м/с (сверх кодификатора)
+Действующее напряжение;U_д = {U_max¦√[2]};синусоидальный ток (сверх кодификатора)
+Трансформатор;{U_1¦U_2} = {N_1¦N_2};N число витков, холостой ход (сверх кодификатора)
+#Оптика
+Отражение света;α = β;угол падения равен углу отражения
+Преломление света;n_1 sin α = n_2 sin β;α падения, β преломления
+Показатель преломления;n = {c¦υ};υ скорость света в среде
+Свет на границе сред;n_1 λ_1 = n_2 λ_2;частота не меняется
+Полное отражение;sin α_пр = {n_2¦n_1};при n₂ < n₁
+Оптическая сила;D = {1¦F};F фокусное расстояние
+Формула тонкой линзы;{1¦F} = {1¦d} + {1¦f};d до предмета, f до изображения
+Увеличение линзы;Γ = {h¦H} = {|f|¦d};h изображение, H предмет
+Интерференция: максимум;Δ = mλ;Δ разность хода, m целое
+Интерференция: минимум;Δ = (2m + 1){λ¦2};источники синфазны
+Дифракционная решётка;d sin φ = mλ;d период, m порядок максимума
+#Квантовая и ядерная физика
+Энергия фотона;E = hν = {hc¦λ};h постоянная Планка
+Импульс фотона;p = {h¦λ} = {E¦c};c скорость света
+Уравнение Эйнштейна;hν = A_вых + E_max;фотоэффект
+Красная граница;A_вых = hν_кр = {hc¦λ_кр};работа выхода
+Запирающее напряжение;E_max = eU_зап;e заряд электрона
+Давление света: поглощение;p = {I¦c};I интенсивность, нормальное падение (сверх кодификатора)
+Давление света: отражение;p = {2I¦c};зеркальная поверхность (сверх кодификатора)
+Постулат Бора;hν = |E_n − E_m|;переход между уровнями
+Уровни атома водорода;E_n = {−13,6 эВ¦n²};n = 1, 2, 3…
+Альфа-распад;ᴬ_Z X → ᴬ⁻⁴_Z−2 Y + ⁴_2 He;A массовое число, Z заряд ядра
+Бета-минус-распад;ᴬ_Z X → ᴬ_Z+1 Y + e⁻ + ν̃;вылетают электрон и антинейтрино
+Бета-плюс-распад;ᴬ_Z X → ᴬ_Z−1 Y + e⁺ + ν;вылетают позитрон и нейтрино
+Радиоактивный распад;N = N_0·2^‹−t/T›;T период полураспада
+Энергия покоя;E = mc²;эквивалентность массы и энергии (сверх кодификатора)
+Энергия связи;E = Δmc²;Δm дефект массы (сверх кодификатора)
+#Дополнительно
+Время падения;t = √[{2h¦g}];с высоты h без начальной скорости (сверх кодификатора)
+Вес при ускорении вверх;P = m(g + a);a ускорение опоры (сверх кодификатора)
+Равновесие рычага;F_1 l_1 = F_2 l_2;l плечи сил (сверх кодификатора)
+Гидравлический пресс;{F_1¦S_1} = {F_2¦S_2};S площади поршней (сверх кодификатора)
+Замедление времени;t = {t_0¦√[1 − {υ²¦c²}]};t₀ собственное время (сверх кодификатора)`;
+const ALT=Object.fromEntries(`Скорость при равномерном движении;s = υt|t = s / υ
+Ускорение;υ = υ₀ + at|t = (υ − υ₀) / a
+Перемещение при равноускоренном движении;s = (υ₀ + υ)t / 2
+Перемещение без времени;υ² = υ₀² + 2as
+Центростремительное ускорение;a = 4π²R / T²
+Угловая скорость;T = 2π / ω
+Линейная скорость по окружности;υ = 2πR / T
+Частота и период;T = 1 / ν|ν = N / t
+Второй закон Ньютона;a = F / m|m = F / a|F = Δp / Δt
+Всемирное тяготение;g = GM / R²
+Сила трения скольжения;μ = F / N
+Первая космическая скорость;υ = √(GM / R)
+Импульс тела;υ = p / m
+Импульс силы;F = Δp / Δt
+Мощность;A = Nt|t = A / N
+Кинетическая энергия;E = p² / 2m|υ = √(2E / m)
+Плотность;m = ρV|V = m / ρ
+Давление;F = pS|S = F / p
+Гидростатическое давление;h = p / ρg
+Длина волны;υ = λν|ν = υ / λ
+Количество вещества;m = νM|N = νNₐ
+Основное уравнение МКТ;p = ⅔ nE|p = ⅓ ρυ²
+Уравнение Менделеева — Клапейрона;pV = mRT / M|p = ρRT / M
+Нагревание тела;c = Q / mΔt|m = Q / cΔt
+КПД тепловой машины;η = A / Q₁|η = 1 − Q₂ / Q₁
+КПД цикла Карно;η = 1 − T₂ / T₁
+Напряжённость поля;F = qE
+Напряжение;A = qU
+Электроёмкость;q = CU|U = q / C
+Энергия конденсатора;W = q² / 2C|W = qU / 2
+Сила тока;q = It|t = q / I
+Закон Ома для участка цепи;U = IR|R = U / I
+Закон Ома для полной цепи;ℰ = I(R + r)
+Сопротивление проводника;ρ = RS / l|l = RS / ρ
+Параллельное соединение;R = R₁R₂ / (R₁ + R₂)
+Работа тока;A = I²Rt|A = U²t / R
+Мощность тока;P = I²R|P = U² / R
+Закон Джоуля — Ленца;Q = UIt|Q = U²t / R
+Показатель преломления;υ = c / n
+Формула тонкой линзы;F = df / (d + f)
+Оптическая сила;F = 1 / D
+Увеличение линзы;Γ = H / h
+Энергия фотона;E = hc / λ
+Импульс фотона;p = hν / c|p = E / c`.split('\n').map(l=>l.split(';')));
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function split(s,re){const out=[];let d=0,last=0;for(let i=0;i<s.length;i++){if(s[i]=='(')d++;else if(s[i]==')')d--;else if(!d){re.lastIndex=i;const m=re.exec(s);if(m){out.push(s.slice(last,i),m[0]);i+=m[0].length-1;last=i+1}}}out.push(s.slice(last));return out}
+const bare=s=>{s=s.trim();if(s[0]!='('||s.at(-1)!=')')return s;let d=0;for(let i=0;i<s.length-1;i++){if(s[i]=='(')d++;if(s[i]==')'&&!--d)return s}return s.slice(1,-1)};
+const frac=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+function math(s){if(/[¦_‹]|√\[/.test(s)||!s.includes("/"))return rich(s);return split(s,/ = | \+ | − | · |·/y).map((t,i)=>{if(i%2)return t;
+const n=t.match(/^(\d+)\/(\d+) (.*)$/);if(n)return frac(n[1],n[2])+' '+atom(n[3]);
+const x=split(t,/\//y);return x.length==3?frac(atom(bare(x[0])),atom(bare(x[2]))):atom(t)}).join('')}
+function rich(t){let s=esc(t).replace(/_([0-9A-Za-zА-Яа-яё⊥]+(?:[+−]\d)?)/g,'<sub>$1</sub>').replace(/\^‹([^›]*)›/g,'<sup>$1</sup>'),p;
+do{p=s;s=s.replace(/√\[([^\[\]{}]*)\]/,'√<span class="rt">$1</span>').replace(/\{([^{}¦]*)¦([^{}]*)\}/,(m,a,b)=>frac(a,b))}while(p!==s);return s}
+function atom(s){const i=s.search(/√\(|\^\(|\(/);if(i<0)return esc(s);let j=s.indexOf('(',i),d=0,k=j;for(;k<s.length;k++){if(s[k]=='(')d++;if(s[k]==')'&&!--d)break}
+if(k==s.length)return esc(s);const inner=math(s.slice(j+1,k)),c=s[i];
+return esc(s.slice(0,i))+(c=='√'?`√<span class="rt">${inner}</span>`:c=='^'?`<sup>${inner}</sup>`:`(${inner})`)+atom(s.slice(k+1))}
+const alts=c=>c.alt||(own.includes(c)?'':ALT[c.q])||'';
+const altHTML=c=>alts(c)?'<small>Другие формы</small>'+alts(c).split('|').map(a=>`<div>${math(a.trim())}</div>`).join(''):'';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},
+put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},
+$=id=>document.getElementById(id),norm=s=>s.toLowerCase().replace(/¦/g,'/').replace(/υ/g,'v').replace(/[\s·*{}\[\]_]/g,'');
+let cards=[],tp;DATA.split('\n').forEach(l=>{if(l[0]=='#')tp=l.slice(1);else{const[q,f,d]=l.split(';');cards.push({q,f,d,tp})}});
+let own=get('own',[]),st=get('st',{}),cur;cards.push(...own);
+cards.forEach(c=>{if(st[c.q+c.f])return;const k=Object.keys(st).find(k=>k.startsWith(c.q)&&/^[A-Za-zΑ-ωℰ\d]/.test(k.slice(c.q.length)));if(k)st[c.q+c.f]=st[k]});
+const DAY=864e5,STEP=[0,1,3,7,16,35];
+function topics(){const v=$('topic').value;$('topic').innerHTML='';['Все разделы',...new Set(cards.map(c=>c.tp))].forEach(t=>$('topic').add(new Option(t)));if(v)$('topic').value=v}
+function next(){const t=$('topic').value,pool=cards.filter(c=>t=='Все разделы'||c.tp==t),now=Date.now();
+let due=pool.filter(c=>st[c.q+c.f]&&st[c.q+c.f].at<=now),fresh=pool.filter(c=>!st[c.q+c.f]),list=due.length?due:fresh;
+const other=list.filter(c=>c!==cur);if(other.length)list=other;
+cur=list[Math.random()*list.length|0];
+$('s').textContent=`Знаю уверенно: ${pool.filter(c=>(st[c.q+c.f]||{}).n>=3).length} из ${pool.length}. Новых: ${fresh.length}.`;
+$('t').textContent=cur?cur.tp:'';$('q').textContent=cur?cur.q:'На сегодня всё повторено';
+const rv=$('rev').checked;$('q').textContent=cur?(rv?'':cur.q):'На сегодня всё повторено';$('q').hidden=!!cur&&rv;
+$('f').innerHTML=cur&&rv?math(cur.f):'';$('alt').hidden=true;$('d').hidden=true;$('f').hidden=!(cur&&rv);$('show').textContent=rv?'Показать название':'Показать формулу';
+$('bar').firstChild.style.width=(pool.length?100*pool.filter(c=>(st[c.q+c.f]||{}).n>=3).length/pool.length:0)+'%';$('t').hidden=!cur;$('one').hidden=!cur;$('two').hidden=true}
+function rate(ok){const k=cur.q+cur.f,n=ok?Math.min((st[k]?.n||0)+1,5):0;st[k]={n,at:Date.now()+(ok?STEP[n]*DAY:6e4)};put('st',st);next()}
+$('show').onclick=()=>{$('d').textContent=cur.d||'';$('d').hidden=!cur.d;$('q').textContent=cur.q;$('f').innerHTML=math(cur.f);$('alt').innerHTML=altHTML(cur);$('alt').hidden=!alts(cur);$('q').hidden=$('f').hidden=false;$('one').hidden=true;$('two').hidden=false};
+$('bad').onclick=()=>rate(false);$('good').onclick=()=>rate(true);$('topic').onchange=next;
+$('save').onclick=()=>{let a=0,d=0;const rest=[];$('add').value.split('\n').filter(x=>x.trim()).forEach(l=>{const[q,g,...r]=l.split(';'),f=(g||'').trim(),alt=r.join('|').trim();
+if(!f){rest.push(l);return}if(cards.some(c=>norm(c.f)==norm(f)&&norm(c.q)==norm(q))){d++;return}
+const c={q:q.trim(),f,alt,tp:'Мои'};own.push(c);cards.push(c);a++});put('own',own);$('add').value=rest.join('\n');
+$('msg').textContent=`Добавлено: ${a}. Повторов пропущено: ${d}.`+(rest.length?' В оставшихся строках нет «;».':'');topics();next()};
+function list(){const k=norm($('find').value),box=$('list');box.textContent='';
+cards.filter(c=>norm(c.q+c.f+c.tp).includes(k)).forEach(c=>{const d=document.createElement('div'),x=document.createElement('span'),b=document.createElement('b');d.className='item';x.textContent=c.q;b.innerHTML=math(c.f);x.append(b);if(c.d){const m=document.createElement('small');m.textContent=c.d;x.append(m)}if(alts(c)){const a=document.createElement('div');a.className='al';a.innerHTML=altHTML(c);x.append(a)}d.append(x);
+if(own.includes(c)){const del=document.createElement('button');del.textContent='Удалить';del.onclick=()=>{if(del.textContent=='Удалить'){del.textContent='Точно?';return}own.splice(own.indexOf(c),1);cards.splice(cards.indexOf(c),1);put('own',own);if(!cards.some(y=>y.tp==$('topic').value))$('topic').value='Все разделы';topics();next();list()};d.append(del)}
+box.append(d)})}
+$('find').oninput=list;$('rev').onchange=next;$('save').addEventListener('click',list);
+let x0,y0;$('card').ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+$('card').ontouchend=e=>{const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;if(!cur||Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy))return;if($('two').hidden)$('show').onclick();else rate(dx>0)};
+topics();next();list();
+</script></body></html>
